@@ -228,10 +228,7 @@ fn older_incomplete() -> String {
 
 /// Code only: the text of a bank error may name the account.
 fn log_statement_error(tx: &str, e: &CoreError) {
-    let code = match e {
-        CoreError::Bank { code, .. } => code.as_str(),
-        _ => "no bank code",
-    };
+    let code = super::mailbox::error_code(e);
     crate::depot_debug::log(&format!("statements: {tx} failed ({code})"));
 }
 

@@ -414,8 +414,8 @@ impl FinTsConnector {
                 Ok(r) => r,
                 Err(e) => {
                     crate::depot_debug::log(&format!(
-                        "fints HKWPD page {page}: request error (kind of error only): {}",
-                        e.to_string().chars().take(4).collect::<String>()
+                        "fints HKWPD page {page}: request error ({})",
+                        super::mailbox::error_code(&e)
                     ));
                     return Err(e);
                 }

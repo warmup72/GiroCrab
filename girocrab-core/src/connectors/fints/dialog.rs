@@ -485,13 +485,9 @@ impl FinTsConnector {
                     })
                     .collect::<Vec<_>>()
             ));
-            // Bank's wording for errors and unusual warnings (generic texts, no
-            // parameters). Routine codes (no SCA, BPD/UPD hints, TAN list) are skipped.
-            // Statements and their overview: the code only, a refusal may name the account.
-            let code_only = payload.iter().any(|p| {
-                let head = &p[..p.len().min(6)];
-                head == b"HKEKA:" || head == b"HKKAU:"
-            });
+            // Errors and unusual warnings: code, segment and number of parameters, never the
+            // bank's text, which may name account, IBAN or holder (#4576). Routine codes (no
+            // SCA, BPD/UPD hints, TAN list) are skipped.
             for c in codes.iter().filter(|c| {
                 c.0.starts_with('9')
                     || (c.0.starts_with('3')
@@ -500,18 +496,14 @@ impl FinTsConnector {
                             || (c.0 == "3060" && c.1.is_some())))
             }) {
                 crate::depot_debug::log(&format!(
-                    "fints {} {}: {} (params: {})",
+                    "fints {} {}{} (params: {})",
                     if c.0.starts_with('9') {
                         "error"
                     } else {
                         "warning"
                     },
                     c.0,
-                    if code_only {
-                        "-".to_string()
-                    } else {
-                        c.2.chars().take(160).collect::<String>()
-                    },
+                    c.1.map(|n| format!("@{n}")).unwrap_or_default(),
                     c.3.len()
                 ));
             }

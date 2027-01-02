@@ -6627,6 +6627,28 @@ fn refusals_of_statements_by_number_log_no_bank_text() {
     }
 }
 
+/// With the debug log on, a bank message to any order goes in with its code, segment and number
+/// of parameters only: banks name account, IBAN or holder in the text (#4576).
+#[test]
+fn bank_messages_log_no_bank_text() {
+    const NAMED: &str = "HNHBK:1:3+000000000000+300+DIALOG1+1'HIRMG:2:2+9050::Teilweise fehlerhaft.'HIRMS:3:2:3+9210::Konto 0532013000 IBAN DE89370400440532013000 Erika Musterfrau gesperrt.:0532013000+3997::Hinweis an Erika Musterfrau.'";
+    let lines = crate::depot_debug::captured(|| {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        rt.block_on(async {
+            let (url, _seen) = mock_bank(vec![NAMED, NAMED, NAMED, NAMED]);
+            let mut c = two_step_connector(&url, serde_json::from_str(STATEMENTS_STATE).unwrap());
+            let _ = c.open_dialog(&test_ctx()).await;
+        });
+    });
+    assert!(lines.iter().any(|l| l.contains("9210@3")), "{lines:?}");
+    for private in ["0532013000", "DE89370400440532013000", "Musterfrau"] {
+        assert!(!lines.iter().any(|l| l.contains(private)), "{lines:?}");
+    }
+}
+
 /// The lookups of a statement's stored documents use the source indexes, not a scan of the table.
 #[test]
 fn statement_lookups_use_the_source_indexes() {

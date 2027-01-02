@@ -1080,7 +1080,7 @@ impl BankConnector for FinTsConnector {
                     Err(e) if spk_host.is_some() && is_sparkasse_statement_unsupported(&e) => {
                         crate::depot_debug::log(&format!(
                             "statements: {tx} unsupported ({})",
-                            e.to_string().chars().take(120).collect::<String>()
+                            mailbox::error_code(&e)
                         ));
                     }
                     // A refusal is shown like any other (#2413/#2619).
@@ -1620,7 +1620,7 @@ impl BankConnector for FinTsConnector {
                             }
                             crate::depot_debug::log(&format!(
                                 "statements: auto fetch failed: {}",
-                                e.to_string().chars().take(160).collect::<String>()
+                                mailbox::error_code(&e)
                             ));
                         }
                     }
@@ -1737,7 +1737,7 @@ impl BankConnector for FinTsConnector {
                         ));
                         crate::depot_debug::log(&format!(
                             "statements: sparkasse postfach auto fetch failed: {}",
-                            e.to_string().chars().take(160).collect::<String>()
+                            mailbox::error_code(&e)
                         ));
                     }
                 }
